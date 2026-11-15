@@ -3,7 +3,7 @@
 # FAYL: bot.py
 # TAVSIF: To'liq xatosiz, video/rasm muammolari, media guruhlarga tugma qo'shish,
 #         FSM state xatolari, message is not modified xatosi bartaraf etilgan,
-#         kengaytirilgan Admin panel va qo'shimcha qulayliklar bilan.
+#         kengaytirilgan Admin panel va balansni oldindan tekshirish bilan.
 # ==============================================================================
 
 import asyncio
@@ -396,7 +396,6 @@ async def post_to_channel(ad_data: dict):
         if first_p.endswith(('.mp4', '.mov', '.avi', '.webm')):
             media_type = "video"
         elif media_type == "video" and not first_p.endswith(('.mp4', '.mov', '.avi', '.webm')):
-             # Agar db da video deyilgan-u, lekin rasm bo'lsa
              pass 
 
     try:
@@ -895,10 +894,39 @@ async def choose_ad_type(call: CallbackQuery, state: FSMContext):
         await safe_edit_text(call.message, Texts.MEDIA_ASK, reply_markup=get_media_type_kb())
         await state.set_state(AdStates.choosing_media_type)
 
+# 🔴 YANGILANGAN QISM: BALANSNI OLDINDAN TEKSHIRISH
 @router.callback_query(AdStates.choosing_cat_count, F.data.startswith("catcount_"))
 async def process_cat_count(call: CallbackQuery, state: FSMContext):
     count = int(call.data.split("_")[1])
-    await state.update_data(cat_count=count, bot_price=Prices.get_bot_price(count))
+    price = Prices.get_bot_price(count)
+    
+    # Foydalanuvchini bazadan olish
+    user = await db.get_user(call.from_user.id)
+    if not user:
+        await safe_answer(call, "❌ Xatolik: Foydalanuvchi topilmadi. Iltimos /start buyrug'ini bosing.", show_alert=True)
+        return
+
+    balance = user.get("balance", 0)
+
+    # Agar balans yetarli bo'lmasa
+    if balance < price:
+        missing_amount = price - balance
+        text = (
+            f"⚠️ <b>Diqqat! Mablag' yetarli emas.</b>\n\n"
+            f"💰 Sizning hisobingizda: <b>{balance:,} so'm</b> bor.\n"
+            f"💸 Reklama uchun kerak: <b>{price:,} so'm</b>\n\n"
+            f"❌ Sizga yana <b>{missing_amount:,} so'm</b> yetmayapti.\n\n"
+            f"Iltimos, hisobingizni to'ldirib, qaytadan urinib ko'ring."
+        )
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="💳 Hisobni to'ldirish", callback_data="menu_topup")],
+            [InlineKeyboardButton(text="↩️ Orqaga", callback_data="menu_reklama")]
+        ])
+        await safe_edit_text(call.message, text, reply_markup=kb)
+        return # To'xtaymiz, rasm so'ramaymiz
+
+    # Agar balans yetarli bo'lsa
+    await state.update_data(cat_count=count, bot_price=price)
     await safe_edit_text(call.message, Texts.MEDIA_ASK, reply_markup=get_media_type_kb())
     await state.set_state(AdStates.choosing_media_type)
 
