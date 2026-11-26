@@ -6,7 +6,6 @@
 .env
 .env.local
 *.env
-!.env.example
 config_local.py
 
 # Python
@@ -54,9 +53,6 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Node (lokal test vositalari)
-node_modules/
 
 # Railway
 .railway/
