@@ -4,7 +4,7 @@ Ishga tushirish:  python main.py
 
 * Umumiy DB pool va bitta Bot obyekti ikkala qism uchun.
 * Bot yoki API kutilmaganda to'xtasa, jarayon xato kodi bilan chiqadi —
-  Railway (restartPolicy ON_FAILURE) uni avtomtik qayta ishga tushiradi.
+  Railway (restartPolicy ON_FAILURE) uni avtomatik qayta ishga tushiradi.
 """
 
 from __future__ import annotations
