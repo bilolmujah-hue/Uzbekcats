@@ -38,7 +38,7 @@ def _env_bool(key: str, default: bool = False) -> bool:
 
 class BotConfig:
     # --- Bot ---
-    BOT_TOKEN: str = _env("BOT_TOKEN", "8577521489:AAGbp2MvcMXZlnK-KbDdmPm8WArYlJ4PxWk")
+    BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")  # Railway Variables dan olinadi
     BOT_USERNAME: str = _env("BOT_USERNAME", "@Uzbek_cat_bot")
     BOT_LINK: str = _env("BOT_LINK", "https://t.me/Uzbek_cat_bot")
 
